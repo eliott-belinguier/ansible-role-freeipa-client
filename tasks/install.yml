@@ -1,0 +1,30 @@
+---
+- name: Install FreeIPA Client Packages
+  package:
+    name:
+      - ipa-client
+    state: present
+
+- name: Check if FreeIPA Client is configured
+  stat:
+    path: /etc/ipa/default.conf
+  register: ipa_client_config
+
+- name: Enroll FreeIPA Client
+  command: >
+    ipa-client-install
+    --unattended
+    --domain={{ ipa_domain }}
+    --realm={{ ipa_realm }}
+    --principal=admin
+    --password={{ ipa_admin_password }}
+    --mkhomedir
+    --enable-dns-updates
+  when: not ipa_client_config.stat.exists
+
+- name: Ensure SSSD is started and enabled
+  service:
+    name: sssd
+    state: started
+    enabled: yes
+

@@ -1,0 +1,19 @@
+---
+- name: Check if FreeIPA Client is configured
+  stat:
+    path: /etc/ipa/default.conf
+  register: ipa_conf
+
+- name: Uninstall FreeIPA Client
+  command: ipa-client-install --uninstall -U
+  when: ipa_conf.stat.exists
+  ignore_errors: yes
+
+- name: Remove FreeIPA Client Packages
+  package:
+    name:
+      - freeipa-client
+      - ipa-client
+    state: absent
+  ignore_errors: yes
+
