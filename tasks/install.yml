@@ -1,9 +1,17 @@
 ---
-- name: Install FreeIPA Client Packages
+- name: Install FreeIPA Client Packages (RedHat)
   package:
     name:
       - ipa-client
     state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install FreeIPA Client Packages (Debian)
+  package:
+    name:
+      - freeipa-client
+    state: present
+  when: ansible_os_family == "Debian"
 
 - name: Check if FreeIPA Client is configured
   stat:
@@ -27,4 +35,3 @@
     name: sssd
     state: started
     enabled: yes
-
